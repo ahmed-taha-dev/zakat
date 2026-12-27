@@ -1,0 +1,16 @@
+{
+  "name": "حاسبة الزكاة",
+  "short_name": "الزكاة",
+  "description": "حاسبة زكاة المال والذهب والفضة: النصاب والمقدار الواجب إخراجه، تعمل دون اتصال.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#021813",
+  "theme_color": "#04231c",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

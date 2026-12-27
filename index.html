@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حاسبة الزكاة | أحمد محمد طه</title>
+<meta name="description" content="حاسبة زكاة المال والذهب والفضة: تحسب النصاب والمقدار الواجب إخراجه بدقة، وتعمل دون اتصال بالإنترنت.">
+<meta name="theme-color" content="#04231c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="حاسبة الزكاة | أحمد محمد طه">
+<meta property="og:description" content="احسب زكاة مالك وذهبك في خطوات معدودة، بدقة ووضوح، دون تسجيل ودون إرسال بياناتك إلى أي مكان.">
+<meta property="og:locale" content="ar_AR">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+:root{
+  --em-950:#021813; --em-900:#04231c; --em-800:#073328; --em-700:#0b4436;
+  --gold:#d7b26d; --gold-2:#f4dfa8; --gold-3:#a9822f;
+  --cream:#f6efdd; --cream-2:#cfc4a8; --ink-dim:#9db3a8;
+  --line:rgba(215,178,109,.28);
+  --radius:22px;
+  --font-display:"Amiri","Scheherazade New","Noto Naskh Arabic","Traditional Arabic",serif;
+  --font-ui:"Tajawal",system-ui,"Segoe UI",Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100dvh; font-family:var(--font-ui); color:var(--cream);
+  background:var(--em-950);
+  background-image:
+    radial-gradient(120% 70% at 50% -12%, #0d5341 0%, rgba(6,45,36,.6) 42%, rgba(2,24,19,0) 72%),
+    radial-gradient(80% 50% at 100% 100%, rgba(215,178,109,.10) 0%, rgba(2,24,19,0) 60%),
+    radial-gradient(90% 60% at 0% 20%, rgba(11,68,54,.55) 0%, rgba(2,24,19,0) 65%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+/* طبقة النقش الهندسي */
+body::before{
+  content:""; position:fixed; inset:-10%; pointer-events:none; z-index:0; opacity:.5;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23d7b26d' stroke-opacity='0.16' stroke-width='1'%3E%3Cpath d='M80 0 L160 80 L80 160 L0 80 Z'/%3E%3Cpath d='M80 26 L134 80 L80 134 L26 80 Z'/%3E%3Ccircle cx='80' cy='80' r='9'/%3E%3Cpath d='M0 0 L26 26 M160 0 L134 26 M0 160 L26 134 M160 160 L134 134'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:160px 160px;
+  -webkit-mask-image:radial-gradient(75% 60% at 50% 8%, #000 0%, transparent 78%);
+  mask-image:radial-gradient(75% 60% at 50% 8%, #000 0%, transparent 78%);
+  animation:drift 90s linear infinite;
+}
+@keyframes drift{to{transform:translate3d(0,-160px,0)}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}
+.aurora{position:absolute; inset-inline:0; top:-140px; height:340px; z-index:0; pointer-events:none;
+  background:radial-gradient(50% 60% at 50% 50%, rgba(215,178,109,.18), rgba(215,178,109,0) 70%);
+  filter:blur(6px); animation:breathe 9s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.55; transform:scale(1)}50%{opacity:.95; transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.aurora{animation:none}}
+.wrap{position:relative; z-index:1; width:100%; max-width:560px; margin:0 auto; padding:22px 16px calc(30px + env(safe-area-inset-bottom))}
+
+/* ترويسة */
+header.top{text-align:center; padding:6px 0 14px}
+.orn{display:flex; align-items:center; justify-content:center; gap:10px; color:var(--gold); opacity:.85}
+.orn i{display:block; height:1px; width:clamp(34px,18vw,78px); background:linear-gradient(90deg,transparent,var(--gold))}
+.orn i+i{background:linear-gradient(270deg,transparent,var(--gold))}
+h1{
+  font-family:var(--font-display); font-weight:700; letter-spacing:.5px;
+  font-size:clamp(34px,10.5vw,46px); line-height:1.25; margin:8px 0 4px;
+  background:linear-gradient(180deg,#fff7e3 6%,var(--gold-2) 38%,var(--gold) 62%,#b98f3f 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 2px 12px rgba(215,178,109,.22));
+}
+.tagline{margin:0 auto; max-width:33ch; color:var(--cream-2); font-size:14.5px; line-height:1.75}
+
+/* مؤشّر الخطوات */
+.steps{display:flex; align-items:center; justify-content:center; gap:0; margin:18px 0 16px}
+.step{display:flex; flex-direction:column; align-items:center; gap:6px; min-width:72px}
+.step .dot{
+  width:30px; height:30px; border-radius:50%; display:grid; place-items:center;
+  border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--ink-dim);
+  font-size:13px; font-weight:700; transition:.25s;
+}
+.step.on .dot{background:linear-gradient(160deg,var(--gold-2),var(--gold) 60%,var(--gold-3)); color:#20180a; border-color:transparent; box-shadow:0 0 0 4px rgba(215,178,109,.12)}
+.step.done .dot{background:rgba(215,178,109,.16); color:var(--gold-2); border-color:rgba(215,178,109,.5)}
+.step span{font-size:11.5px; color:var(--ink-dim)}
+.step.on span{color:var(--gold-2)}
+.rail{height:1px; flex:1; max-width:52px; background:linear-gradient(90deg,transparent,rgba(215,178,109,.35),transparent)}
+
+/* البطاقات */
+.card{
+  position:relative; border-radius:var(--radius); padding:18px 16px;
+  background:linear-gradient(170deg,rgba(9,49,40,.92),rgba(4,30,25,.94));
+  border:1px solid var(--line);
+  box-shadow:0 18px 40px -22px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.04);
+  backdrop-filter:blur(6px);
+}
+.card+.card{margin-top:14px}
+.card::after{content:""; position:absolute; inset-inline:16%; top:-1px; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(244,223,168,.75),transparent)}
+.card h2{font-family:var(--font-display); font-size:22px; margin:0 0 4px; color:var(--gold-2); font-weight:700}
+.card p.hint{margin:0 0 14px; color:var(--ink-dim); font-size:13px; line-height:1.7}
+.corner{position:absolute; width:16px; height:16px; border:1px solid var(--gold); opacity:.5}
+.corner.tr{top:8px; right:8px; border-left:0; border-bottom:0; border-top-right-radius:6px}
+.corner.tl{top:8px; left:8px; border-right:0; border-bottom:0; border-top-left-radius:6px}
+.corner.br{bottom:8px; right:8px; border-left:0; border-top:0; border-bottom-right-radius:6px}
+.corner.bl{bottom:8px; left:8px; border-right:0; border-top:0; border-bottom-left-radius:6px}
+
+/* الحقول */
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+label.lbl{display:block; font-size:13.5px; color:var(--cream-2); margin-bottom:7px}
+label.lbl b{color:var(--gold-2); font-weight:500}
+.inp{
+  display:flex; align-items:center; gap:8px; min-width:0; border-radius:15px; padding:0 14px;
+  background:rgba(2,24,19,.65); border:1px solid rgba(215,178,109,.22);
+  transition:border-color .2s, box-shadow .2s;
+}
+.inp:focus-within{border-color:rgba(215,178,109,.65); box-shadow:0 0 0 4px rgba(215,178,109,.10)}
+.inp input{
+  flex:1; min-width:0; background:none; border:0; outline:0; color:var(--cream);
+  font-family:var(--font-ui); font-size:19px; font-weight:500; padding:14px 0;
+  font-variant-numeric:tabular-nums; text-align:right; direction:ltr;
+}
+.inp input::placeholder{color:rgba(157,179,168,.5); font-size:16px}
+.inp .unit{color:var(--gold); font-size:13px; white-space:nowrap; border-right:1px solid rgba(215,178,109,.22); padding-right:10px}
+.inp .unit.end{border-right:0; border-left:1px solid rgba(215,178,109,.22); padding-right:0; padding-left:10px}
+.seg{display:flex; gap:6px; background:rgba(2,24,19,.6); padding:4px; border-radius:14px; border:1px solid rgba(215,178,109,.18)}
+.seg button{
+  flex:1; border:0; background:none; color:var(--cream-2); font-family:var(--font-ui);
+  font-size:14px; font-weight:500; padding:10px 6px; border-radius:11px; cursor:pointer; transition:.18s;
+}
+.seg button[aria-pressed="true"]{background:linear-gradient(160deg,rgba(215,178,109,.9),rgba(169,130,47,.85)); color:#20180a; font-weight:700}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:9px}
+.mini{display:flex; flex-direction:column; gap:3px; background:rgba(2,24,19,.65);
+  border:1px solid rgba(215,178,109,.22); border-radius:15px; padding:9px 8px; transition:border-color .2s, box-shadow .2s}
+.mini:focus-within{border-color:rgba(215,178,109,.65); box-shadow:0 0 0 4px rgba(215,178,109,.10)}
+.mini span{font-size:11.5px; color:var(--gold); text-align:center; letter-spacing:.2px}
+.mini input{width:100%; min-width:0; background:none; border:0; outline:0; color:var(--cream);
+  font-family:var(--font-ui); font-size:18px; font-weight:500; text-align:center; padding:2px 0;
+  font-variant-numeric:tabular-nums; direction:ltr}
+.mini input::placeholder{color:rgba(157,179,168,.45)}
+
+/* أزرار */
+.actions{display:flex; gap:10px; margin-top:16px}
+button.btn{
+  flex:1; font-family:var(--font-ui); font-size:16px; font-weight:700; cursor:pointer;
+  padding:15px 18px; border-radius:16px; border:1px solid transparent; position:relative; overflow:hidden;
+  transition:transform .12s, filter .2s;
+}
+button.btn:active{transform:translateY(1px)}
+.btn.primary{
+  color:#231a08;
+  background:linear-gradient(160deg,#fbeec4 0%,var(--gold-2) 26%,var(--gold) 58%,#b3873a 100%);
+  box-shadow:0 10px 26px -12px rgba(215,178,109,.75), inset 0 1px 0 rgba(255,255,255,.55);
+}
+.btn.primary::after{
+  content:""; position:absolute; inset:0; background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);
+  transform:translateX(-120%); animation:sheen 4.6s ease-in-out infinite;
+}
+@keyframes sheen{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.btn.primary::after{animation:none}}
+.btn.ghost{background:rgba(255,255,255,.04); color:var(--cream-2); border-color:rgba(215,178,109,.28)}
+.btn.small{font-size:14px; padding:12px 14px}
+
+/* النتيجة */
+.result{margin-top:16px; position:relative; text-align:center; padding:22px 16px 18px}
+.medal{position:relative; width:min(100%,268px); aspect-ratio:1; margin:2px auto 6px; display:grid; place-items:center}
+.medal svg{position:absolute; inset:0; width:100%; height:100%}
+.medal .inner{position:relative; text-align:center; padding:0 18px}
+.medal .cap{font-size:12.5px; letter-spacing:.4px; color:var(--cream-2); margin-bottom:2px}
+.medal .amount{
+  font-family:var(--font-display); font-weight:700; font-size:clamp(30px,9.4vw,42px); line-height:1.18;
+  font-variant-numeric:tabular-nums; direction:ltr;
+  background:linear-gradient(180deg,#fff9ea,var(--gold-2) 45%,var(--gold) 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 2px 10px rgba(215,178,109,.25)); overflow-wrap:anywhere;
+}
+.medal .cur{font-size:13px; color:var(--gold); margin-top:2px}
+.status{font-size:14px; color:var(--cream-2); margin:6px 0 0; line-height:1.8}
+.status.no{color:#e8c98d}
+.rows{list-style:none; margin:16px 0 0; padding:0; border-top:1px solid rgba(215,178,109,.16)}
+.rows li{display:flex; justify-content:space-between; gap:10px; padding:11px 2px; border-bottom:1px solid rgba(215,178,109,.10); font-size:14px}
+.rows li span:first-child{color:var(--ink-dim)}
+.rows li span:last-child{color:var(--cream); font-variant-numeric:tabular-nums; direction:ltr}
+.rows li.total span:last-child{color:var(--gold-2); font-weight:700}
+/* مقياس النصاب */
+.gauge{margin:16px 0 2px}
+.gauge .bar{position:relative; height:12px; border-radius:99px; background:rgba(255,255,255,.06); overflow:hidden; border:1px solid rgba(215,178,109,.16)}
+.gauge .fill{position:absolute; inset-block:0; right:0; width:0; border-radius:99px; background:linear-gradient(90deg,#8f6f2e,var(--gold) 55%,var(--gold-2)); box-shadow:0 0 14px rgba(215,178,109,.55); transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.gauge .mark{position:absolute; inset-block:-4px; width:2px; background:var(--cream-2); opacity:.75}
+.gauge .legend{display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink-dim); margin-top:7px}
+
+/* ميزان الحسنات */
+.scale{display:flex; align-items:stretch; gap:10px; margin-top:12px}
+.scale .cell{flex:1; text-align:center; padding:12px 8px; border-radius:16px; background:rgba(215,178,109,.06); border:1px solid rgba(215,178,109,.18)}
+.scale .num{font-family:var(--font-display); font-size:26px; color:var(--gold-2); font-variant-numeric:tabular-nums; line-height:1.2; direction:ltr}
+.scale .k{font-size:11.5px; color:var(--ink-dim); margin-top:3px; line-height:1.5}
+.note{font-size:12px; color:var(--ink-dim); line-height:1.85; margin:12px 0 0}
+.note b{color:var(--cream-2); font-weight:500}
+
+/* التذييل */
+footer{margin-top:26px; text-align:center}
+footer .line{display:flex; align-items:center; justify-content:center; gap:10px; color:rgba(215,178,109,.55); margin-bottom:12px}
+footer .line i{height:1px; width:64px; background:linear-gradient(90deg,transparent,currentColor)}
+footer .credit{font-family:var(--font-display); font-size:16px; color:var(--gold-2)}
+footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
+.hide{display:none !important}
+.toast{
+  position:fixed; inset-inline:0; bottom:calc(18px + env(safe-area-inset-bottom)); margin:0 auto; width:max-content; max-width:88vw;
+  background:rgba(8,48,39,.97); color:var(--cream); border:1px solid rgba(215,178,109,.4);
+  padding:12px 18px; border-radius:99px; font-size:13.5px; box-shadow:0 12px 30px -12px #000;
+  transform:translateY(20px); opacity:0; transition:.28s; z-index:9; pointer-events:none;
+}
+.toast.on{transform:translateY(0); opacity:1}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="top">
+    <div class="orn" aria-hidden="true"><i></i><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2.5l2.6 6.1 6.6.5-5 4.3 1.5 6.5L12 16.6 6.3 19.9l1.5-6.5-5-4.3 6.6-.5z" stroke="currentColor" stroke-width="1.1"/></svg><i></i></div>
+    <h1>حاسبة الزكاة</h1>
+    <p class="tagline">أدخل ما تملكه من مال وذهب، فتعرف نصابك ومقدار الزكاة الواجبة عليك في دقائق، بلا تسجيل ولا إرسال لأي بيانات.</p>
+  </header>
+
+  <nav class="steps" aria-label="خطوات الحساب">
+    <div class="step on" id="st1"><div class="dot">١</div><span>المال</span></div>
+    <div class="rail"></div>
+    <div class="step" id="st2"><div class="dot">٢</div><span>الذهب والفضة</span></div>
+    <div class="rail"></div>
+    <div class="step" id="st3"><div class="dot">٣</div><span>النتيجة</span></div>
+  </nav>
+
+  <!-- الخطوة ١ -->
+  <section class="card" id="p1" aria-labelledby="h1a">
+    <i class="corner tr"></i><i class="corner tl"></i><i class="corner br"></i><i class="corner bl"></i>
+    <h2 id="h1a">أولًا: المال</h2>
+    <p class="hint">أدخل النقود السائلة والأرصدة البنكية، ثم اختر العملة.</p>
+
+    <div class="field">
+      <label class="lbl" for="cash">النقود والأرصدة <b>(بالعملة المختارة)</b></label>
+      <div class="inp">
+        <input id="cash" type="number" inputmode="decimal" min="0" step="any" placeholder="0" autocomplete="off">
+        <span class="unit" id="cashCur">ج.م</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">العملة</span>
+      <div class="seg" role="group" aria-label="اختيار العملة">
+        <button type="button" id="curEGP" aria-pressed="true">الجنيه المصري</button>
+        <button type="button" id="curAED" aria-pressed="false">الدرهم الإماراتي</button>
+      </div>
+    </div>
+
+    <div class="actions"><button class="btn primary" id="next1" type="button">التالي: الذهب والفضة</button></div>
+  </section>
+
+  <!-- الخطوة ٢ -->
+  <section class="card hide" id="p2" aria-labelledby="h2a">
+    <i class="corner tr"></i><i class="corner tl"></i><i class="corner br"></i><i class="corner bl"></i>
+    <h2 id="h2a">ثانيًا: الذهب والفضة</h2>
+    <p class="hint">أدخل الجرامات التي تملكها حسب العيار. اترك الحقل فارغًا إن لم يكن لديك شيء.</p>
+
+    <div class="field">
+      <span class="lbl">الذهب <b>(جرام)</b></span>
+      <div class="grid3">
+        <label class="mini"><span>عيار ٢٤</span><input id="g24" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="ذهب عيار 24"></label>
+        <label class="mini"><span>عيار ٢١</span><input id="g21" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="ذهب عيار 21"></label>
+        <label class="mini"><span>عيار ١٨</span><input id="g18" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="ذهب عيار 18"></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">الفضة <b>(جرام، اختياري)</b></span>
+      <div class="inp"><input id="silver" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="جرامات الفضة"><span class="unit">جرام</span></div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="goldPrice">سعر جرام الذهب عيار ٢٤ اليوم <b>(قابل للتعديل)</b></label>
+      <div class="inp">
+        <input id="goldPrice" type="number" inputmode="decimal" min="0" step="any" aria-label="سعر جرام الذهب عيار 24">
+        <span class="unit" id="goldCur">ج.م</span>
+      </div>
+      <p class="note">القيمة الافتراضية تقديرية لليوم، فعدّلها بسعر السوق عندك. <b id="silverNote">وسعر جرام الفضة ٧٦ ج.م.</b></p>
+    </div>
+
+    <div class="actions">
+      <button class="btn ghost small" id="back2" type="button">السابق</button>
+      <button class="btn primary" id="calc" type="button">احسب الزكاة</button>
+    </div>
+  </section>
+
+  <!-- الخطوة ٣ -->
+  <section class="card result hide" id="p3" aria-labelledby="h3a">
+    <i class="corner tr"></i><i class="corner tl"></i><i class="corner br"></i><i class="corner bl"></i>
+    <h2 id="h3a" style="text-align:center">النتيجة</h2>
+
+    <div class="medal">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f7e6bb"/><stop offset=".5" stop-color="#d7b26d"/><stop offset="1" stop-color="#8d6a26"/>
+          </linearGradient>
+          <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+            <stop offset="0" stop-color="#d7b26d" stop-opacity=".22"/><stop offset="1" stop-color="#d7b26d" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="100" cy="100" r="96" fill="url(#glow)"/>
+        <circle cx="100" cy="100" r="88" fill="none" stroke="url(#gg)" stroke-width="1.4" opacity=".85"/>
+        <circle cx="100" cy="100" r="80" fill="none" stroke="url(#gg)" stroke-width=".7" stroke-dasharray="1 5" opacity=".7"/>
+        <g stroke="url(#gg)" stroke-width="1.2" fill="none" opacity=".9">
+          <path d="M100 4v14M100 182v14M4 100h14M182 100h14"/>
+          <path d="M100 18l4.5 9.5L114 32l-9.5 4.5L100 46l-4.5-9.5L86 32l9.5-4.5z" opacity=".55"/>
+        </g>
+      </svg>
+      <div class="inner">
+        <div class="cap">المبلغ الواجب إخراجه</div>
+        <div class="amount" id="zakatAmount">٠</div>
+        <div class="cur" id="zakatCur">ج.م</div>
+      </div>
+    </div>
+
+    <p class="status" id="statusLine" role="status"></p>
+
+    <div class="gauge" id="gauge">
+      <div class="bar"><div class="fill" id="fill"></div><div class="mark" id="mark"></div></div>
+      <div class="legend"><span>مالك</span><span id="nisabLegend">النصاب</span></div>
+    </div>
+
+    <ul class="rows">
+      <li><span>النقود والأرصدة</span><span id="rCash">٠</span></li>
+      <li><span>قيمة الذهب</span><span id="rGold">٠</span></li>
+      <li><span>قيمة الفضة</span><span id="rSilver">٠</span></li>
+      <li class="total"><span>إجمالي المال</span><span id="rTotal">٠</span></li>
+      <li><span>النصاب (٨٥ جرامًا من الذهب)</span><span id="rNisab">٠</span></li>
+    </ul>
+
+    <div class="actions">
+      <button class="btn ghost small" id="again" type="button">حساب جديد</button>
+      <button class="btn primary" id="share" type="button">شارك الحاسبة</button>
+    </div>
+    <p class="note">الزكاة ربع العُشر، أي <b>٢٫٥٪</b> من المال. وتجب إذا بلغ المال النصاب وحال عليه <b>الحول</b>، وهو سنة قمرية كاملة، فإن نقص المال عن النصاب في أثناء الحول انقطع الحول.</p>
+  </section>
+
+  <!-- ميزان الحسنات -->
+  <section class="card" aria-labelledby="h4a">
+    <i class="corner tr"></i><i class="corner tl"></i><i class="corner br"></i><i class="corner bl"></i>
+    <h2 id="h4a">ميزان الحسنات</h2>
+    <p class="hint">كل حساب تُتمّه هنا يُحصى في هذا الجهاز وحده، فترى أثر ما يقدّمه البرنامج لك.</p>
+    <div class="scale">
+      <div class="cell"><div class="num" id="mCount">٠</div><div class="k">حسابًا تم على هذا الجهاز</div></div>
+      <div class="cell"><div class="num" id="mTotal">٠</div><div class="k">إجمالي الزكاة المحتسبة (ج.م)</div></div>
+    </div>
+    <p class="note">هذه الأرقام <b>خاصة بك وحدك</b>، محفوظة في جهازك ولا تُرسل إلى أي مكان. وأما إحصاء عام لجميع المستخدمين فيحتاج إلى خادم مركزي، ولذلك لا نعرض رقمًا جماعيًا غير موثوق.</p>
+  </section>
+
+  <footer>
+    <div class="line"><i></i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l2.6 6.1 6.6.5-5 4.3 1.5 6.5L12 16.6 6.3 19.9l1.5-6.5-5-4.3 6.6-.5z" stroke="currentColor" stroke-width="1.2"/></svg><i></i></div>
+    <div class="credit">تصميم وإعداد: أحمد محمد طه</div>
+    <div class="sub">صدقة جارية · يعمل دون اتصال بعد أول زيارة</div>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var FX = 14.68; // 1 AED = 14.68 EGP
+  var DEFAULTS = {
+    EGP:{gold:6350, silver:76, label:"ج.م", name:"الجنيه المصري"},
+    AED:{gold:31.9, silver:0.38, label:"د.إ", name:"الدرهم الإماراتي"}
+  };
+  var NISAB_GOLD_G = 85, RATE = 0.025;
+  var state = {cur:"EGP", cash:0, g24:0, g21:0, g18:0, silver:0, goldPrice:DEFAULTS.EGP.gold, silverPrice:DEFAULTS.EGP.silver, editedPrice:false};
+
+  var $ = function(id){ return document.getElementById(id); };
+  var num = function(el){ var v = parseFloat(el.value); return isFinite(v) && v > 0 ? v : 0; };
+  var fmt = function(n){
+    if(!isFinite(n)) n = 0;
+    var d = (n > 0 && n < 100) ? 2 : 0;
+    return n.toLocaleString("en-US", {minimumFractionDigits:d, maximumFractionDigits:d});
+  };
+  var fmtInt = function(n){ return (Math.round(n) || 0).toLocaleString("en-US"); };
+
+  function setCur(cur){
+    if(state.editedPrice){
+      // تحويل السعر المُعدّل يدويًا إلى العملة الجديدة
+      var rate = (cur === "AED") ? 1/FX : FX;
+      state.goldPrice = +(state.goldPrice * rate).toFixed(2);
+      state.silverPrice = +(state.silverPrice * rate).toFixed(2);
+    } else {
+      state.goldPrice = DEFAULTS[cur].gold;
+      state.silverPrice = DEFAULTS[cur].silver;
+    }
+    state.cur = cur;
+    $("curEGP").setAttribute("aria-pressed", cur === "EGP" ? "true" : "false");
+    $("curAED").setAttribute("aria-pressed", cur === "AED" ? "true" : "false");
+    $("cashCur").textContent = DEFAULTS[cur].label;
+    $("goldCur").textContent = DEFAULTS[cur].label;
+    $("goldPrice").value = state.goldPrice;
+    $("silverNote").textContent = "وسعر جرام الفضة " + fmt(state.silverPrice) + " " + DEFAULTS[cur].label + ".";
+    $("zakatCur").textContent = DEFAULTS[cur].label;
+    renderImpact();
+  }
+
+  function goldValue(){
+    return (state.g24 + state.g21 * 21/24 + state.g18 * 18/24) * state.goldPrice;
+  }
+  function silverValue(){ return state.silver * state.silverPrice; }
+  function nisab(){ return NISAB_GOLD_G * state.goldPrice; }
+
+  function readInputs(){
+    state.cash = num($("cash"));
+    state.g24 = num($("g24"));
+    state.g21 = num($("g21"));
+    state.g18 = num($("g18"));
+    state.silver = num($("silver"));
+    var gp = num($("goldPrice"));
+    if(gp > 0){ state.goldPrice = gp; state.editedPrice = (gp !== DEFAULTS[state.cur].gold); }
+  }
+
+  function show(step){
+    $("p1").classList.toggle("hide", step !== 1);
+    $("p2").classList.toggle("hide", step !== 2);
+    $("p3").classList.toggle("hide", step !== 3);
+    ["st1","st2","st3"].forEach(function(id, i){
+      var el = $(id);
+      el.classList.toggle("on", i === step - 1);
+      el.classList.toggle("done", i < step - 1);
+    });
+    if(step === 2) setTimeout(function(){ $("g24").focus({preventScroll:true}); }, 120);
+    if(step === 3) window.scrollTo({top: Math.max(0, $("p3").offsetTop - 90), behavior:"smooth"});
+  }
+
+  function impact(){
+    try{
+      var raw = localStorage.getItem("zakat.impact.v1");
+      var o = raw ? JSON.parse(raw) : {count:0, totals:{EGP:0, AED:0}, last:null};
+      if(!o.totals) o.totals = {EGP:0, AED:0};
+      return o;
+    }catch(e){ return {count:0, totals:{EGP:0, AED:0}, last:null}; }
+  }
+  function renderImpact(){
+    var o = impact();
+    $("mCount").textContent = fmtInt(o.count);
+    $("mTotal").textContent = fmt(o.totals[state.cur] || 0);
+  }
+  function record(zakat){
+    var o = impact();
+    o.count = (o.count || 0) + 1;
+    o.totals[state.cur] = +(((o.totals[state.cur] || 0) + zakat).toFixed(2));
+    o.last = new Date().toISOString();
+    try{ localStorage.setItem("zakat.impact.v1", JSON.stringify(o)); }catch(e){}
+    renderImpact();
+  }
+
+  function compute(){
+    readInputs();
+    var gv = goldValue(), sv = silverValue(), total = state.cash + gv + sv, ns = nisab();
+    var due = total >= ns && total > 0 ? total * RATE : 0;
+    var L = DEFAULTS[state.cur].label;
+
+    $("zakatAmount").textContent = fmt(due);
+    $("zakatCur").textContent = L;
+    $("rCash").textContent = fmt(state.cash) + " " + L;
+    $("rGold").textContent = fmt(gv) + " " + L;
+    $("rSilver").textContent = fmt(sv) + " " + L;
+    $("rTotal").textContent = fmt(total) + " " + L;
+    $("rNisab").textContent = fmt(ns) + " " + L;
+    $("nisabLegend").textContent = "النصاب " + fmt(ns) + " " + L;
+
+    var ratio = ns > 0 ? Math.min(1, total / ns) : 0;
+    $("fill").style.width = (ratio * 100).toFixed(1) + "%";
+    $("mark").style.right = "100%";
+
+    var st = $("statusLine");
+    if(total <= 0){
+      st.textContent = "لم تُدخل أي مال بعد.";
+      st.classList.remove("no");
+    } else if(total < ns){
+      st.innerHTML = "مالك لم يبلغ النصاب، فلا زكاة عليك اليوم. والنصاب " + fmt(ns) + " " + L + ".";
+      st.classList.add("no");
+    } else {
+      st.innerHTML = "بلغ مالك النصاب، فتجب فيه الزكاة بمقدار <b>٢٫٥٪</b>.";
+      st.classList.remove("no");
+    }
+    $("gauge").classList.toggle("hide", total <= 0);
+    show(3);
+    if(total >= ns && due > 0) record(due);
+  }
+
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove("on"); }, 2600);
+  }
+
+  function share(){
+    var url = location.origin + location.pathname;
+    var text = "حاسبة الزكاة: احسب زكاة مالك وذهبك بدقة في دقائق. تصميم وإعداد أحمد محمد طه.";
+    if(navigator.share){
+      navigator.share({title:"حاسبة الزكاة", text:text, url:url}).catch(function(){});
+      return;
+    }
+    var done = function(){ toast("تم نسخ رابط الحاسبة، شاركه مع من تحب."); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done).catch(function(){ fallbackCopy(url, done); });
+    } else { fallbackCopy(url, done); }
+  }
+  function fallbackCopy(text, cb){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); cb(); }catch(e){ toast(text); }
+    document.body.removeChild(ta);
+  }
+
+  // الأحداث
+  $("curEGP").addEventListener("click", function(){ setCur("EGP"); });
+  $("curAED").addEventListener("click", function(){ setCur("AED"); });
+  $("next1").addEventListener("click", function(){ readInputs(); show(2); });
+  $("back2").addEventListener("click", function(){ show(1); });
+  $("calc").addEventListener("click", compute);
+  $("again").addEventListener("click", function(){ show(1); window.scrollTo({top:0, behavior:"smooth"}); });
+  $("share").addEventListener("click", share);
+  $("goldPrice").addEventListener("input", function(){ state.editedPrice = true; });
+
+  // إعداد أولي: اختبار/مشاركة عبر الرابط (اختياري)
+  var q = new URLSearchParams(location.search);
+  if(q.get("cur") === "AED") setCur("AED"); else setCur("EGP");
+  if(q.get("cash")) $("cash").value = q.get("cash");
+  if(q.get("gold")) $("g21").value = q.get("gold");
+  if(q.get("goldprice")){ $("goldPrice").value = q.get("goldprice"); state.editedPrice = true; }
+  renderImpact();
+  if(q.get("step") === "2") show(2);
+  if(q.get("go") === "1") compute();
+
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
