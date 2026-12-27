@@ -503,7 +503,10 @@ footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
     var url = location.origin + location.pathname;
     var text = "حاسبة الزكاة: احسب زكاة مالك وذهبك بدقة في دقائق. تصميم وإعداد أحمد محمد طه.";
     if(navigator.share){
-      navigator.share({title:"حاسبة الزكاة", text:text, url:url}).catch(function(){});
+      navigator.share({title:"حاسبة الزكاة", text:text, url:url}).catch(function(err){
+        if(err && err.name === "AbortError") return;
+        fallbackCopy(url, function(){ toast("تم نسخ رابط الحاسبة، شاركه مع من تحب."); });
+      });
       return;
     }
     var done = function(){ toast("تم نسخ رابط الحاسبة، شاركه مع من تحب."); };
@@ -532,9 +535,12 @@ footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
   // إعداد أولي: اختبار/مشاركة عبر الرابط (اختياري)
   var q = new URLSearchParams(location.search);
   if(q.get("cur") === "AED") setCur("AED"); else setCur("EGP");
-  if(q.get("cash")) $("cash").value = q.get("cash");
-  if(q.get("gold")) $("g21").value = q.get("gold");
   if(q.get("goldprice")){ $("goldPrice").value = q.get("goldprice"); state.editedPrice = true; }
+  if(q.get("cash")) $("cash").value = q.get("cash");
+  if(q.get("g24")) $("g24").value = q.get("g24");
+  if(q.get("g21")) $("g21").value = q.get("g21");
+  if(q.get("g18")) $("g18").value = q.get("g18");
+  if(q.get("silver")) $("silver").value = q.get("silver");
   renderImpact();
   if(q.get("step") === "2") show(2);
   if(q.get("go") === "1") compute();
