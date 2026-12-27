@@ -381,7 +381,11 @@ var HASANAT = (function(){
       var ctl = ("AbortController" in window) ? new AbortController() : null;
       var timer = setTimeout(function(){ settled = true; if(ctl){ try{ ctl.abort(); }catch(e){} } resolve(null); }, TIMEOUT);
       fetch(url, {cache:"no-store", mode:"cors", credentials:"omit", signal: ctl ? ctl.signal : undefined})
-        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(r){
+          /* 404 = مفتاح جديد لم يُسجَّل فيه شيء بعد، فقيمته صفر عن حق */
+          if(r.status === 404) return {value:0};
+          return r.ok ? r.json() : null;
+        })
         .then(function(d){
           if(settled) return; settled = true; clearTimeout(timer);
           resolve(d && typeof d.value === "number" && isFinite(d.value) ? d.value : null);
