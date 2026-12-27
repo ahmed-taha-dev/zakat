@@ -199,6 +199,11 @@ button.btn:active{transform:translateY(1px)}
 .scale .k{font-size:11.5px; color:var(--ink-dim); margin-top:3px; line-height:1.5}
 .note{font-size:12px; color:var(--ink-dim); line-height:1.85; margin:12px 0 0}
 .note b{color:var(--cream-2); font-weight:500}
+.scale.global{margin-top:10px}
+.scale.global .cell{background:linear-gradient(180deg,rgba(215,178,109,.14),rgba(215,178,109,.05)); border-color:rgba(215,178,109,.34)}
+.scale.global .num{font-size:24px}
+.note.stale{color:#e0b48a}
+.gLink{color:var(--gold-2); text-decoration:none; border-bottom:1px solid rgba(215,178,109,.45); padding-bottom:1px}
 
 /* التذييل */
 footer{margin-top:26px; text-align:center}
@@ -341,12 +346,16 @@ footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
   <section class="card" aria-labelledby="h4a">
     <i class="corner tr"></i><i class="corner tl"></i><i class="corner br"></i><i class="corner bl"></i>
     <h2 id="h4a">ميزان الحسنات</h2>
-    <p class="hint">كل حساب تُتمّه هنا يُحصى في هذا الجهاز وحده، فترى أثر ما يقدّمه البرنامج لك.</p>
+    <p class="hint">حساباتك محفوظة في جهازك وحده، والعدّاد العالمي يزيد مع كل حسابٍ يُتمّه أحدٌ في العالم.</p>
     <div class="scale">
       <div class="cell"><div class="num" id="mCount">٠</div><div class="k">حسابًا تم على هذا الجهاز</div></div>
       <div class="cell"><div class="num" id="mTotal">٠</div><div class="k">إجمالي الزكاة المحتسبة (ج.م)</div></div>
     </div>
-    <p class="note">هذه الأرقام <b>خاصة بك وحدك</b>، محفوظة في جهازك ولا تُرسل إلى أي مكان. وأما إحصاء عام لجميع المستخدمين فيحتاج إلى خادم مركزي، ولذلك لا نعرض رقمًا جماعيًا غير موثوق.</p>
+    <div class="scale global">
+      <div class="cell"><div class="num" id="gCalc">—</div><div class="k">حسابًا في العالم</div></div>
+      <div class="cell"><div class="num" id="gOpen">—</div><div class="k">مرة فُتح فيها البرنامج</div></div>
+    </div>
+    <p class="note" id="gNote">العدّاد العالمي مشترك بين كل مستخدمي البرنامج، ولا يعرف من أنت: لا أسماء ولا بيانات شخصية. يُحدَّث عند الاتصال بالإنترنت، وإن انقطع بقي آخر رقم معروف. <a class="gLink" href="https://ahmed-taha-dev.github.io/apps-hub/">بقية برامجه</a></p>
   </section>
 
   <footer>
@@ -357,6 +366,69 @@ footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+
+<script>
+/* ===== العدّاد العالمي المشترك (ميزان الحسنات) ===== */
+var HASANAT = (function(){
+  "use strict";
+  var NS = "ahmed-taha-apps", MIRROR = "ahmed-taha-apps-";
+  var A = "https://abacus.jasoncameron.dev/";
+  var B = "https://countapi.mileshilliard.com/api/v1/";
+  var TIMEOUT = 8000;
+  function req(url){
+    return new Promise(function(resolve){
+      var settled = false;
+      var ctl = ("AbortController" in window) ? new AbortController() : null;
+      var timer = setTimeout(function(){ settled = true; if(ctl){ try{ ctl.abort(); }catch(e){} } resolve(null); }, TIMEOUT);
+      fetch(url, {cache:"no-store", mode:"cors", credentials:"omit", signal: ctl ? ctl.signal : undefined})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(d){
+          if(settled) return; settled = true; clearTimeout(timer);
+          resolve(d && typeof d.value === "number" && isFinite(d.value) ? d.value : null);
+        })
+        .catch(function(){ if(settled) return; settled = true; clearTimeout(timer); resolve(null); });
+    });
+  }
+  function hit(key){
+    req(A + "hit/" + NS + "/" + key);
+    req(B + "hit/" + MIRROR + key);
+  }
+  function readOne(key){
+    return Promise.all([req(A + "get/" + NS + "/" + key), req(B + "get/" + MIRROR + key)]).then(function(v){
+      var best = null;
+      for(var i = 0; i < v.length; i++){ if(v[i] !== null && (best === null || v[i] > best)) best = v[i]; }
+      return best;
+    });
+  }
+  function readAll(keys){
+    var out = {};
+    return Promise.all(keys.map(function(k){
+      return readOne(k).then(function(v){ out[k] = v; });
+    })).then(function(){ return out; });
+  }
+  function cacheGet(){
+    try{ return JSON.parse(localStorage.getItem("hasanat.cache.v1") || "{}") || {}; }catch(e){ return {}; }
+  }
+  function cacheSet(map){
+    try{
+      var o = cacheGet();
+      for(var k in map){ if(typeof map[k] === "number" && isFinite(map[k])) o[k] = map[k]; }
+      localStorage.setItem("hasanat.cache.v1", JSON.stringify(o));
+    }catch(e){}
+  }
+  function openOnce(key){
+    try{
+      if(sessionStorage.getItem("hasanat.open." + key)) return;
+      sessionStorage.setItem("hasanat.open." + key, "1");
+    }catch(e){}
+    hit(key);
+  }
+  function fmt(n){
+    return (typeof n === "number" && isFinite(n)) ? Math.round(n).toLocaleString("en-US") : "—";
+  }
+  return {hit:hit, readOne:readOne, readAll:readAll, cacheGet:cacheGet, cacheSet:cacheSet, openOnce:openOnce, fmt:fmt};
+})();
+</script>
 <script>
 (function(){
   "use strict";
@@ -422,6 +494,19 @@ footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
     $("mCount").textContent = fmtInt(o.count);
     $("mTotal").textContent = fmt(o.total);
   }
+  function renderGlobal(){
+    HASANAT.readAll(["zakat_calc","zakat_open"]).then(function(m){
+      var live = (typeof m.zakat_calc === "number") || (typeof m.zakat_open === "number");
+      var c = HASANAT.cacheGet();
+      var calc = (typeof m.zakat_calc === "number") ? m.zakat_calc : c.zakat_calc;
+      var open = (typeof m.zakat_open === "number") ? m.zakat_open : c.zakat_open;
+      HASANAT.cacheSet({zakat_calc:m.zakat_calc, zakat_open:m.zakat_open});
+      if($("gCalc")) $("gCalc").textContent = HASANAT.fmt(calc);
+      if($("gOpen")) $("gOpen").textContent = HASANAT.fmt(open);
+      if($("gNote")) $("gNote").classList.toggle("stale", !live);
+    });
+  }
+
   function record(zakat){
     var o = impact();
     o.count = (o.count || 0) + 1;
@@ -429,6 +514,8 @@ footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
     o.last = new Date().toISOString();
     try{ localStorage.setItem("zakat.impact.v2", JSON.stringify(o)); }catch(e){}
     renderImpact();
+    HASANAT.hit("zakat_calc");
+    setTimeout(renderGlobal, 1200);
   }
 
   function compute(){
@@ -514,6 +601,9 @@ footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
   if(q.get("g18")) $("g18").value = q.get("g18");
   if(q.get("silver")) $("silver").value = q.get("silver");
   renderImpact();
+  HASANAT.openOnce("zakat_open");
+  renderGlobal();
+  setTimeout(renderGlobal, 2600);
   if(q.get("step") === "2") show(2);
   if(q.get("go") === "1") compute();
 
