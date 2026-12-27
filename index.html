@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>حاسبة الزكاة | أحمد محمد طه</title>
+<title>حاسبة الزكاة</title>
 <meta name="description" content="حاسبة زكاة المال والذهب والفضة: تحسب النصاب والمقدار الواجب إخراجه بدقة، وتعمل دون اتصال بالإنترنت.">
 <meta name="theme-color" content="#04231c">
 <meta property="og:type" content="website">
-<meta property="og:title" content="حاسبة الزكاة | أحمد محمد طه">
+<meta property="og:title" content="حاسبة الزكاة">
 <meta property="og:description" content="احسب زكاة مالك وذهبك في خطوات معدودة، بدقة ووضوح، دون تسجيل ودون إرسال بياناتك إلى أي مكان.">
 <meta property="og:locale" content="ar_AR">
 <link rel="manifest" href="manifest.webmanifest">
@@ -237,21 +237,13 @@ footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
   <section class="card" id="p1" aria-labelledby="h1a">
     <i class="corner tr"></i><i class="corner tl"></i><i class="corner br"></i><i class="corner bl"></i>
     <h2 id="h1a">أولًا: المال</h2>
-    <p class="hint">أدخل النقود السائلة والأرصدة البنكية، ثم اختر العملة.</p>
+    <p class="hint">أدخل النقود السائلة والأرصدة البنكية.</p>
 
     <div class="field">
-      <label class="lbl" for="cash">النقود والأرصدة <b>(بالعملة المختارة)</b></label>
+      <label class="lbl" for="cash">النقود والأرصدة <b>(بالجنيه المصري)</b></label>
       <div class="inp">
         <input id="cash" type="number" inputmode="decimal" min="0" step="any" placeholder="0" autocomplete="off">
         <span class="unit" id="cashCur">ج.م</span>
-      </div>
-    </div>
-
-    <div class="field">
-      <span class="lbl">العملة</span>
-      <div class="seg" role="group" aria-label="اختيار العملة">
-        <button type="button" id="curEGP" aria-pressed="true">الجنيه المصري</button>
-        <button type="button" id="curAED" aria-pressed="false">الدرهم الإماراتي</button>
       </div>
     </div>
 
@@ -368,13 +360,9 @@ footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
 <script>
 (function(){
   "use strict";
-  var FX = 14.68; // 1 AED = 14.68 EGP
-  var DEFAULTS = {
-    EGP:{gold:6350, silver:76, label:"ج.م", name:"الجنيه المصري"},
-    AED:{gold:31.9, silver:0.38, label:"د.إ", name:"الدرهم الإماراتي"}
-  };
+  var DEFAULT_GOLD_PRICE = 6350, SILVER_PRICE = 76, CURRENCY_LABEL = "ج.م";
   var NISAB_GOLD_G = 85, RATE = 0.025;
-  var state = {cur:"EGP", cash:0, g24:0, g21:0, g18:0, silver:0, goldPrice:DEFAULTS.EGP.gold, silverPrice:DEFAULTS.EGP.silver, editedPrice:false};
+  var state = {cash:0, g24:0, g21:0, g18:0, silver:0, goldPrice:DEFAULT_GOLD_PRICE};
 
   var $ = function(id){ return document.getElementById(id); };
   var num = function(el){ var v = parseFloat(el.value); return isFinite(v) && v > 0 ? v : 0; };
@@ -385,31 +373,10 @@ footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
   };
   var fmtInt = function(n){ return (Math.round(n) || 0).toLocaleString("en-US"); };
 
-  function setCur(cur){
-    if(state.editedPrice){
-      // تحويل السعر المُعدّل يدويًا إلى العملة الجديدة
-      var rate = (cur === "AED") ? 1/FX : FX;
-      state.goldPrice = +(state.goldPrice * rate).toFixed(2);
-      state.silverPrice = +(state.silverPrice * rate).toFixed(2);
-    } else {
-      state.goldPrice = DEFAULTS[cur].gold;
-      state.silverPrice = DEFAULTS[cur].silver;
-    }
-    state.cur = cur;
-    $("curEGP").setAttribute("aria-pressed", cur === "EGP" ? "true" : "false");
-    $("curAED").setAttribute("aria-pressed", cur === "AED" ? "true" : "false");
-    $("cashCur").textContent = DEFAULTS[cur].label;
-    $("goldCur").textContent = DEFAULTS[cur].label;
-    $("goldPrice").value = state.goldPrice;
-    $("silverNote").textContent = "وسعر جرام الفضة " + fmt(state.silverPrice) + " " + DEFAULTS[cur].label + ".";
-    $("zakatCur").textContent = DEFAULTS[cur].label;
-    renderImpact();
-  }
-
   function goldValue(){
     return (state.g24 + state.g21 * 21/24 + state.g18 * 18/24) * state.goldPrice;
   }
-  function silverValue(){ return state.silver * state.silverPrice; }
+  function silverValue(){ return state.silver * SILVER_PRICE; }
   function nisab(){ return NISAB_GOLD_G * state.goldPrice; }
 
   function readInputs(){
@@ -419,7 +386,7 @@ footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
     state.g18 = num($("g18"));
     state.silver = num($("silver"));
     var gp = num($("goldPrice"));
-    if(gp > 0){ state.goldPrice = gp; state.editedPrice = (gp !== DEFAULTS[state.cur].gold); }
+    if(gp > 0) state.goldPrice = gp;
   }
 
   function show(step){
@@ -437,23 +404,30 @@ footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
 
   function impact(){
     try{
-      var raw = localStorage.getItem("zakat.impact.v1");
-      var o = raw ? JSON.parse(raw) : {count:0, totals:{EGP:0, AED:0}, last:null};
-      if(!o.totals) o.totals = {EGP:0, AED:0};
-      return o;
-    }catch(e){ return {count:0, totals:{EGP:0, AED:0}, last:null}; }
+      var current = localStorage.getItem("zakat.impact.v2");
+      if(current){
+        var saved = JSON.parse(current);
+        return {count:saved.count || 0, total:saved.total || 0, last:saved.last || null};
+      }
+      var previous = localStorage.getItem("zakat.impact.v1");
+      if(previous){
+        var old = JSON.parse(previous);
+        return {count:old.count || 0, total:(old.totals && old.totals.EGP) || 0, last:old.last || null};
+      }
+      return {count:0, total:0, last:null};
+    }catch(e){ return {count:0, total:0, last:null}; }
   }
   function renderImpact(){
     var o = impact();
     $("mCount").textContent = fmtInt(o.count);
-    $("mTotal").textContent = fmt(o.totals[state.cur] || 0);
+    $("mTotal").textContent = fmt(o.total);
   }
   function record(zakat){
     var o = impact();
     o.count = (o.count || 0) + 1;
-    o.totals[state.cur] = +(((o.totals[state.cur] || 0) + zakat).toFixed(2));
+    o.total = +((o.total + zakat).toFixed(2));
     o.last = new Date().toISOString();
-    try{ localStorage.setItem("zakat.impact.v1", JSON.stringify(o)); }catch(e){}
+    try{ localStorage.setItem("zakat.impact.v2", JSON.stringify(o)); }catch(e){}
     renderImpact();
   }
 
@@ -461,7 +435,7 @@ footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
     readInputs();
     var gv = goldValue(), sv = silverValue(), total = state.cash + gv + sv, ns = nisab();
     var due = total >= ns && total > 0 ? total * RATE : 0;
-    var L = DEFAULTS[state.cur].label;
+    var L = CURRENCY_LABEL;
 
     $("zakatAmount").textContent = fmt(due);
     $("zakatCur").textContent = L;
@@ -501,7 +475,7 @@ footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
 
   function share(){
     var url = location.origin + location.pathname;
-    var text = "حاسبة الزكاة: احسب زكاة مالك وذهبك بدقة في دقائق. تصميم وإعداد أحمد محمد طه.";
+    var text = "حاسبة الزكاة: احسب زكاة مالك وذهبك بدقة في دقائق.";
     if(navigator.share){
       navigator.share({title:"حاسبة الزكاة", text:text, url:url}).catch(function(err){
         if(err && err.name === "AbortError") return;
@@ -523,19 +497,17 @@ footer .sub{font-size:11.5px; color:var(--ink-dim); margin-top:6px}
   }
 
   // الأحداث
-  $("curEGP").addEventListener("click", function(){ setCur("EGP"); });
-  $("curAED").addEventListener("click", function(){ setCur("AED"); });
+  $("goldPrice").value = DEFAULT_GOLD_PRICE;
   $("next1").addEventListener("click", function(){ readInputs(); show(2); });
   $("back2").addEventListener("click", function(){ show(1); });
   $("calc").addEventListener("click", compute);
   $("again").addEventListener("click", function(){ show(1); window.scrollTo({top:0, behavior:"smooth"}); });
   $("share").addEventListener("click", share);
-  $("goldPrice").addEventListener("input", function(){ state.editedPrice = true; });
+  $("goldPrice").addEventListener("input", function(){ state.goldPrice = num($("goldPrice")) || DEFAULT_GOLD_PRICE; });
 
   // إعداد أولي: اختبار/مشاركة عبر الرابط (اختياري)
   var q = new URLSearchParams(location.search);
-  if(q.get("cur") === "AED") setCur("AED"); else setCur("EGP");
-  if(q.get("goldprice")){ $("goldPrice").value = q.get("goldprice"); state.editedPrice = true; }
+  if(q.get("goldprice")){ $("goldPrice").value = q.get("goldprice"); state.goldPrice = num($("goldPrice")) || DEFAULT_GOLD_PRICE; }
   if(q.get("cash")) $("cash").value = q.get("cash");
   if(q.get("g24")) $("g24").value = q.get("g24");
   if(q.get("g21")) $("g21").value = q.get("g21");
